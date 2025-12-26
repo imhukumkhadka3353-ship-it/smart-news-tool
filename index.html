@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart USA News Generator Tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  font-family: system-ui, Arial, sans-serif;
+  background:#f1f3f4;
+  padding:20px;
+}
+.container{
+  max-width:900px;
+  margin:auto;
+}
+h1{
+  color:#1a73e8;
+  text-align:center;
+}
+label{
+  font-weight:600;
+}
+select,input,button{
+  width:100%;
+  padding:12px;
+  margin:8px 0 16px;
+  font-size:15px;
+}
+button{
+  background:#1a73e8;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+button:hover{
+  opacity:0.9;
+}
+.card{
+  background:white;
+  padding:20px;
+  border-radius:8px;
+  margin-top:25px;
+}
+textarea{
+  width:100%;
+  height:280px;
+  padding:10px;
+  font-size:14px;
+}
+.copy-btn{
+  background:#0f9d58;
+  margin-top:10px;
+}
+hr{
+  margin:30px 0;
+  border:none;
+  border-top:1px solid #ddd;
+}
+.footer{
+  text-align:center;
+  margin-top:40px;
+  color:#666;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>📰 Smart USA News Generator</h1>
+
+<label>Select News Topic</label>
+<select id="topic">
+  <option value="USA">USA News</option>
+  <option value="Technology">Technology</option>
+  <option value="Finance">Finance</option>
+  <option value="Sports">Sports</option>
+</select>
+
+<label>Content Level</label>
+<select id="level">
+  <option value="basic">Basic</option>
+  <option value="medium">Medium</option>
+  <option value="premium">Premium</option>
+</select>
+
+<label>Number of News Articles</label>
+<input type="number" id="limit" value="3" min="1" max="10">
+
+<button onclick="generateNews()">Generate News</button>
+
+<div id="preview"></div>
+
+<div class="footer">
+  © Smart News Tool | Blogger-Friendly
+</div>
+
+</div>
+
+<script>
+const RSS = {
+  USA: "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+  Technology: "https://news.google.com/rss/search?q=technology+USA",
+  Finance: "https://news.google.com/rss/search?q=finance+USA",
+  Sports: "https://news.google.com/rss/search?q=sports+USA"
+};
+
+async function generateNews(){
+  const topic=document.getElementById("topic").value;
+  const level=document.getElementById("level").value;
+  const limit=document.getElementById("limit").value;
+  const api=`https://api.rss2json.com/v1/api.json?rss_url=${RSS[topic]}`;
+
+  const res=await fetch(api);
+  const data=await res.json();
+
+  let html="";
+  for(let i=0;i<limit;i++){
+    html+=buildArticle(data.items[i],topic,level);
+  }
+  document.getElementById("preview").innerHTML=html;
+}
+
+function buildArticle(n,topic,level){
+  const title=`${n.title} | Latest ${topic} News`;
+  const meta=`Read the latest ${topic} update. ${n.title}`;
+  const hashtags=`#${topic}News #BreakingNews #USA`;
+  let body=`<p>${n.description}</p>`;
+
+  if(level!=="basic"){
+    body+=`<p><b>Why this matters:</b> This update is relevant for people following ${topic} trends.</p>`;
+  }
+  if(level==="premium"){
+    body+=`<p><b>Expert Insight:</b> Analysts believe this could influence upcoming developments.</p>`;
+  }
+
+  const content=`
+<h2>${title}</h2>
+<p><b>Meta Description:</b> ${meta}</p>
+<img src="https://source.unsplash.com/900x450/?${topic},news" alt="${n.title}">
+${body}
+<p><b>CTA:</b> Bookmark our site for daily ${topic} updates.</p>
+<p>${hashtags}</p>
+`;
+
+  return `
+<div class="card">
+<textarea>${content}</textarea>
+<button class="copy-btn" onclick="copyText(this)">Copy Content</button>
+</div>
+`;
+}
+
+function copyText(btn){
+  const ta=btn.previousElementSibling;
+  ta.select();
+  document.execCommand("copy");
+  alert("✅ Content copied! Paste into Blogger.");
+}
+</script>
+
+</body>
+</html>
